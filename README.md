@@ -1,6 +1,6 @@
 # CAPRI
 
-PyTorch implementation of the paper **"Cross-Variable Spatial-Temporal Imputation for Water Quality Data with Missing Values"**.
+PyTorch implementation of the paper **"From Quantity to Quality: Cross-Domain Spatial-Temporal Imputation for Water Quality Data with Missing Values"**.
 
 ## Dataset
 
