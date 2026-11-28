@@ -9,8 +9,8 @@ training_missing="block"
 test_missing="block"
 eval_length=16
 Station_nums=20
-Correlation_weight=1
-Trend_weight=0.001
+Correlation_weight=5
+Trend_weight=0.01
 
 logdir="./logs/${dataset}/CAPRI/${test_missing}"
 mkdir -p $logdir
