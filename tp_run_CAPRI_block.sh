@@ -1,7 +1,7 @@
 
 #!/bin/bash
 
-dataset="phosphorus"
+dataset="tp"
 nsample=100
 seed=45678
 device="cuda:0"

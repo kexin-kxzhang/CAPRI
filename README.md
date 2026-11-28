@@ -11,7 +11,7 @@ Here, take the Q→SSC dataset as an example:
   - Q→SSC dataset: daily discharge Q (source domain) and suspended sediment concentration SSC (target domain), 20 stations
   - Q→NO3 dataset: Q (source domain) and nitrate NO3 (target domain), 12 stations
   - Q→TP dataset: Q (source domain) and total phosphorus TP (target domain), 12 stations
-  - Data is publicly available at [Water Quality Data](https://www.waterqualitydata.us/). Please download the datasets and place them under the `data/` directory.
+  - Data is publicly available at [Water Quality Data](https://www.waterqualitydata.us/). Please download the datasets and place them under the `data/` directory (file paths are listed in `dataset_process/dataset_generic.py`).
 - Code: Implementation code for our approach
 
 ## Experiments

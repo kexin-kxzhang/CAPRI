@@ -1,7 +1,7 @@
 
 #!/bin/bash
 
-dataset="nitrogen"
+dataset="no3"
 nsample=100
 seed=45678
 device="cuda:0"

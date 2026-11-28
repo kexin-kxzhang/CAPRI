@@ -15,12 +15,7 @@ import time
 import pandas as pd
 import torch.nn as nn
 
-from dataset_process.dataset_discharge import get_dataloader_discharge
-from dataset_process.dataset_pooled import get_dataloader_pooled
-from dataset_process.dataset_nh4 import get_dataloader_NH4
-from dataset_process.dataset_no3 import get_dataloader_NO3
-from dataset_process.dataset_srp import get_dataloader_SRP
-from dataset_process.dataset_tp import get_dataloader_TP
+from dataset_process.dataset_generic import DATASETS, get_dataloader
 from models.CAPRI import CAPRI_Imputation
 from util.utils import train_CAPRI, evaluate_CAPRI
 from models.layers import DiffusionGraphConv
@@ -35,7 +30,7 @@ parser.add_argument(
 )
 parser.add_argument("--test_missing", type=str, default="block", choices=["point", "block"])
 parser.add_argument(
-    "--dataset", type=str, default="ssc", choices=["ssc", "nitrogen", "phosphorus"]
+    "--dataset", type=str, default="ssc", choices=["ssc", "no3", "tp"]
 )
 
 parser.add_argument("--nsample", type=int, default=100)
@@ -70,18 +65,11 @@ os.makedirs(foldername, exist_ok=True)
 with open(foldername + "config.json", "w") as f:
     json.dump(config, f, indent=4)
 
-if args.dataset == "ssc":
-    get_dataloader_src = get_dataloader_discharge
-    get_dataloader_tgt = get_dataloader_pooled
-elif args.dataset == "nitrogen":
-    get_dataloader_src = get_dataloader_NH4
-    get_dataloader_tgt = get_dataloader_NO3
-elif args.dataset == "phosphorus":
-    get_dataloader_src = get_dataloader_SRP
-    get_dataloader_tgt = get_dataloader_TP
+# source indicator (discharge Q), target indicator, adjacency matrix, number of stations
+src_indicator, tgt_indicator, adj_path, target_dim = DATASETS[args.dataset]
 
-
-src_train_loader, src_valid_loader, src_test_loader, src_scaler, src_mean_scaler = get_dataloader_src(
+src_train_loader, src_valid_loader, src_test_loader, src_scaler, src_mean_scaler = get_dataloader(
+    indicator=src_indicator,
     sequence_length=args.sequence_length,
     device=args.device,
     training_missing=args.training_missing,
@@ -91,7 +79,8 @@ src_train_loader, src_valid_loader, src_test_loader, src_scaler, src_mean_scaler
     missing_ratio=args.testmissingratio,
 )
 
-tgt_train_loader, tgt_valid_loader, tgt_test_loader, tgt_scaler, tgt_mean_scaler = get_dataloader_tgt(
+tgt_train_loader, tgt_valid_loader, tgt_test_loader, tgt_scaler, tgt_mean_scaler = get_dataloader(
+    indicator=tgt_indicator,
     sequence_length=args.sequence_length,
     device=args.device,
     training_missing=args.training_missing,
@@ -100,14 +89,6 @@ tgt_train_loader, tgt_valid_loader, tgt_test_loader, tgt_scaler, tgt_mean_scaler
     batch_size=config["train"]["batch_size"],
     missing_ratio=args.testmissingratio,
 )
-
-if args.dataset == "ssc":
-    target_dim = 20
-elif args.dataset == "nitrogen":
-    target_dim = 12
-elif args.dataset == "phosphorus":
-    target_dim = 12
-
 
 def create_shared_graph_layers(num_layers, in_channels, out_channels, diffusion_steps=2):
     return nn.ModuleList([
@@ -130,12 +111,7 @@ shared_graph_layers = create_shared_graph_layers(
 
 
 
-if args.dataset == "ssc":
-    adj = pd.read_csv('./data/SSC/SSC_sites_flow_direction.csv', index_col=0).values
-elif args.dataset == "nitrogen":
-    adj = pd.read_csv('./data/Nitrogen/Nitrogen_sites_flow_direction.csv', index_col=0).values
-elif args.dataset == "phosphorus":
-    adj = pd.read_csv('./data/Phosphorus/Phosphorus_sites_flow_direction.csv', index_col=0).values     
+adj = pd.read_csv(adj_path, index_col=0).values
 
 
 src_model = CAPRI_Imputation(
