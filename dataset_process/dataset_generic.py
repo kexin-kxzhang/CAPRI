@@ -1,11 +1,7 @@
-"""Generic loader that reproduces the per-indicator loaders of the original CAPRI code.
+"""Data loader for CAPRI.
 
-The masking / splitting / normalisation logic below is copied verbatim from
-dataset_process/dataset_pooled.py (target indicators) and from the working-copy
-dataset_discharge.py (source indicator, 12-station subset).  The only change is
-that the csv path, the station subset and the date range are now parameters
-instead of being hard-coded, so that the paper setting (Q as source for all three
-targets, 2015-04-15 .. 2022-09-30) can be instantiated for every dataset.
+Each dataset pairs daily discharge (Q, source domain) with one water quality indicator
+(target domain) measured at the same stations, from 2015-04-15 to 2022-09-30.
 """
 import numpy as np
 import pandas as pd
@@ -144,8 +140,8 @@ class IndicatorDataset(Dataset):
         val_start = int((1 - val_len - test_len) * len(df))
         test_start = int((1 - test_len) * len(df))
 
-        # normalisation statistics: the released pipeline fits them on all observed
-        # entries of the full series; train_only_norm restricts them to the training split
+        # normalisation statistics are computed on all observed entries of the full series
+        # (following CSDI); train_only_norm=True restricts them to the training split
         n_stat = val_start if train_only_norm else len(df)
         num_features = data_shape[1]
         self.train_mean = np.zeros(num_features)

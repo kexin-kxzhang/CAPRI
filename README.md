@@ -2,7 +2,7 @@
 
 This repository contains the official implementation of our TMLR paper CAPRI:
 
-📘: [From Quantity to Quality: Cross-Domain Spatial-Temporal Imputation for Water Quality Data with Missing Values](https://openreview.net/forum?id=JjAZ7LjMcd).
+📘: From Quantity to Quality: Cross-Domain Spatial-Temporal Imputation for Water Quality Data with Missing Values.
 
 Here, take the Q→SSC dataset as an example:
 ## File Structure
